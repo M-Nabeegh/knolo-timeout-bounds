@@ -1,0 +1,15 @@
+{
+  "schema": "latency-censoring-demo-manifest-1",
+  "builder": "@knolo/box@0.1.2",
+  "mcp": "@knolo/mcp@0.2.4 over stdio",
+  "image": "dist/portable/latency-censoring.v5",
+  "packPin": "dist/portable/pack-pin.json",
+  "retrieval": "out/mcp-retrieval.json",
+  "citedClaim": "out/cited-claim.json",
+  "receiptBundle": "out/receipt-bundle.json",
+  "receiptVerify": "out/receipt-verify.json",
+  "citedAnswer": "out/verified-answer.json",
+  "receiptId": "qr_b2858f0c97c147988f7fc5d1",
+  "proofBoundary": "All pins and receipts are integrity checks; they do not establish statistical truth.",
+  "disclosure": "AI assistance was used; no human review is claimed."
+}

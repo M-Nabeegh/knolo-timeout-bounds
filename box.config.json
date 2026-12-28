@@ -1,0 +1,13 @@
+{
+  "output": "./.runtime-box",
+  "grokHome": "./.runtime-grok",
+  "agents": ["latency-demo"],
+  "agentId": "latency-demo",
+  "sessionId": "latency-censoring-demo",
+  "scopes": {
+    "files": { "roots": ["./knowledge"] },
+    "skills": { "roots": [] },
+    "memory": { "roots": [] },
+    "transcripts": { "roots": [] }
+  }
+}

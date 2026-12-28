@@ -1,0 +1,26 @@
+Fixture index (schema latency-censoring-cases-1)
+
+positive_tail_flip: p=.95, n=20 per arm, deadline=400ms. A has 18 completed
+rows and 2 timeouts; B completes all rows. Completion-only q95 says A=210ms and
+B=250ms, but censor-aware bounds are A=[400ms,+inf) and B=[250ms,250ms], so B
+is the only defensible winner.
+
+ambiguous_quantile: p=.95, deadline=300ms. Both arms have 18 completions and 2
+timeouts. Both q95 bounds are [300ms,+inf), so the apparent completion-only
+winner is rejected.
+
+misleading_completion_mean: p=.95, deadline=300ms. A has a much lower mean
+among completions but three hidden tails; B has two. Neither q95 is identified;
+reject the completion-only story.
+
+tie_with_one_timeout: p=.95, deadline=500ms. Each arm has the same 19
+completed values and one timeout. q95 is exactly 280ms for both; preserve the
+tie.
+
+Rule: r=ceil(p*n). If completed count m >= r, q_p is the rth sorted completed
+latency. Otherwise q_p is only known to lie in [deadline,+inf). Select only
+under strict bound separation; equal identified values are a tie, otherwise if
+separation fails, overlap or an unbounded upper tail is ambiguous and must be
+rejected. An unbounded arm can still lose
+when the other arm is strictly below its lower bound. A timeout proves latency
+at least the deadline, not equality with it.

@@ -1,0 +1,72 @@
+{
+  "schema": "mcp-stdio-retrieval-1",
+  "transport": "stdio",
+  "server": "knolo-mcp@0.2.4",
+  "initialized": "knolo",
+  "tools": [
+    "knolo_get",
+    "knolo_search",
+    "knolo_status",
+    "knolo_verify"
+  ],
+  "query": "positive fixture selected",
+  "status": {
+    "mounts": [
+      {
+        "imageId": "latency-censoring",
+        "stateRoot": "sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5",
+        "source": "local",
+        "status": "ready"
+      }
+    ]
+  },
+  "search": {
+    "version": 1,
+    "hits": [
+      {
+        "imageId": "latency-censoring",
+        "objectId": "sha256-8c3607c29d87ab745f6e2e0f34bf875d01df01bb9ab3af43f39f19f8ef52255a",
+        "kind": "chunk",
+        "excerpt": "source: knowledge/latency-censoring-guide.md\nlocator: lines 36-47\n\n## Decision rule\n\nOnly strict separation selects an arm: `A.upper < B.lower` selects A, and the\nmirror condition selects B. Equal identified bounds are a tie. If strict\nseparation fails, overlap or an unbounded tail is `ambiguous` with\nrecommendation `reject`. The completion-only\nquantile and mean are shown as diagnostics, never as evidence for a winner.\n\nThe positive fixture demonstrates the reversal: A wins on completed-only 95th\npercentile, but B is selected by the censor-aware bound because A has two\ntimeouts and therefore `q95(A) >= 400ms`, while `q95(B) = 250ms`.",
+        "start": 0,
+        "end": 642,
+        "stateRoot": "sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5",
+        "planRoot": "sha256-3f0989e0ea27af020ca43b6db605dc5c8f908e037968db3dd2c0ac18c064d034",
+        "resultRoot": "sha256-e85a9651e8cd41951e64dab71849411982b1bb733f721705d504061a4c8f4244",
+        "receiptId": "qr_b2858f0c97c147988f7fc5d1",
+        "match": "all"
+      }
+    ],
+    "receipts": [
+      {
+        "imageId": "latency-censoring",
+        "receiptId": "qr_b2858f0c97c147988f7fc5d1",
+        "stateRoot": "sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5",
+        "planRoot": "sha256-3f0989e0ea27af020ca43b6db605dc5c8f908e037968db3dd2c0ac18c064d034",
+        "resultRoot": "sha256-e85a9651e8cd41951e64dab71849411982b1bb733f721705d504061a4c8f4244",
+        "match": "all"
+      }
+    ]
+  },
+  "get": {
+    "imageId": "latency-censoring",
+    "objectId": "sha256-8c3607c29d87ab745f6e2e0f34bf875d01df01bb9ab3af43f39f19f8ef52255a",
+    "kind": "chunk",
+    "content": "source: knowledge/latency-censoring-guide.md\nlocator: lines 36-47\n\n## Decision rule\n\nOnly strict separation selects an arm: `A.upper < B.lower` selects A, and the\nmirror condition selects B. Equal identified bounds are a tie. If strict\nseparation fails, overlap or an unbounded tail is `ambiguous` with\nrecommendation `reject`. The completion-only\nquantile and mean are shown as diagnostics, never as evidence for a winner.\n\nThe positive fixture demonstrates the reversal: A wins on completed-only 95th\npercentile, but B is selected by the censor-aware bound because A has two\ntimeouts and therefore `q95(A) >= 400ms`, while `q95(B) = 250ms`.",
+    "start": 0,
+    "end": 642,
+    "stateRoot": "sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5"
+  },
+  "verify": {
+    "results": [
+      {
+        "imageId": "latency-censoring",
+        "byteSha256": "fe168b351a65024b6c467b2758c14f3cce1c28333d206adb6dbe08d2f96b5d95",
+        "stateRoot": "sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5",
+        "commitDigest": "sha256-7226c9dc6b9b014804ba01e95e4ace98f11181bf48ee311d24ee6be9926a55a9",
+        "valid": true
+      }
+    ]
+  },
+  "receiptId": "qr_b2858f0c97c147988f7fc5d1"
+}

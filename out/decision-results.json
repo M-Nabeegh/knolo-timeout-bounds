@@ -1,0 +1,244 @@
+{
+  "schema": "latency-censoring-results-1",
+  "fixture": "data/cases.json",
+  "results": [
+    {
+      "id": "positive_tail_flip",
+      "seed": 294001,
+      "label": "A fast-looking arm loses once timeouts are counted",
+      "quantile": 0.95,
+      "robust": {
+        "verdict": "B",
+        "recommendation": "select-B",
+        "reason": "B upper bound is strictly below A lower bound"
+      },
+      "bounds": {
+        "A": {
+          "n": 20,
+          "completed": 18,
+          "censored": 2,
+          "rank": 19,
+          "deadlineMs": 400,
+          "lowerMs": 400,
+          "upperMs": null,
+          "identified": false,
+          "method": "one-sided-deadline-bound"
+        },
+        "B": {
+          "n": 20,
+          "completed": 20,
+          "censored": 0,
+          "rank": 19,
+          "deadlineMs": 400,
+          "lowerMs": 250,
+          "upperMs": 250,
+          "identified": true,
+          "method": "exact-order-statistic"
+        }
+      },
+      "naive": {
+        "A": 210,
+        "B": 250,
+        "winner": "A",
+        "meanMs": {
+          "A": 155,
+          "B": 207.5
+        },
+        "meanWinner": "A"
+      },
+      "expected": {
+        "naiveWinner": "A",
+        "robustVerdict": "B",
+        "recommendation": "select-B"
+      },
+      "pass": true
+    },
+    {
+      "id": "ambiguous_quantile",
+      "seed": 294002,
+      "label": "Both 95th percentiles are hidden beyond the deadline",
+      "quantile": 0.95,
+      "robust": {
+        "verdict": "ambiguous",
+        "recommendation": "reject",
+        "reason": "at least one target quantile has no finite upper bound under censoring"
+      },
+      "bounds": {
+        "A": {
+          "n": 20,
+          "completed": 18,
+          "censored": 2,
+          "rank": 19,
+          "deadlineMs": 300,
+          "lowerMs": 300,
+          "upperMs": null,
+          "identified": false,
+          "method": "one-sided-deadline-bound"
+        },
+        "B": {
+          "n": 20,
+          "completed": 18,
+          "censored": 2,
+          "rank": 19,
+          "deadlineMs": 300,
+          "lowerMs": 300,
+          "upperMs": null,
+          "identified": false,
+          "method": "one-sided-deadline-bound"
+        }
+      },
+      "naive": {
+        "A": 175,
+        "B": 185,
+        "winner": "A",
+        "meanMs": {
+          "A": 132.5,
+          "B": 142.5
+        },
+        "meanWinner": "A"
+      },
+      "expected": {
+        "naiveWinner": "A",
+        "robustVerdict": "ambiguous",
+        "recommendation": "reject"
+      },
+      "pass": true
+    },
+    {
+      "id": "misleading_completion_mean",
+      "seed": 294003,
+      "label": "A lower completion-only mean is not a safe decision",
+      "quantile": 0.95,
+      "robust": {
+        "verdict": "ambiguous",
+        "recommendation": "reject",
+        "reason": "at least one target quantile has no finite upper bound under censoring"
+      },
+      "bounds": {
+        "A": {
+          "n": 20,
+          "completed": 17,
+          "censored": 3,
+          "rank": 19,
+          "deadlineMs": 300,
+          "lowerMs": 300,
+          "upperMs": null,
+          "identified": false,
+          "method": "one-sided-deadline-bound"
+        },
+        "B": {
+          "n": 20,
+          "completed": 18,
+          "censored": 2,
+          "rank": 19,
+          "deadlineMs": 300,
+          "lowerMs": 300,
+          "upperMs": null,
+          "identified": false,
+          "method": "one-sided-deadline-bound"
+        }
+      },
+      "naive": {
+        "A": 130,
+        "B": 185,
+        "winner": "A",
+        "meanMs": {
+          "A": 90,
+          "B": 142.5
+        },
+        "meanWinner": "A"
+      },
+      "expected": {
+        "naiveWinner": "A",
+        "robustVerdict": "ambiguous",
+        "recommendation": "reject"
+      },
+      "pass": true
+    },
+    {
+      "id": "tie_with_one_timeout",
+      "seed": 294004,
+      "label": "Equal identified quantiles remain a tie despite one timeout each",
+      "quantile": 0.95,
+      "robust": {
+        "verdict": "tie",
+        "recommendation": "tie",
+        "reason": "identified bounds are equal"
+      },
+      "bounds": {
+        "A": {
+          "n": 20,
+          "completed": 19,
+          "censored": 1,
+          "rank": 19,
+          "deadlineMs": 500,
+          "lowerMs": 280,
+          "upperMs": 280,
+          "identified": true,
+          "method": "exact-order-statistic"
+        },
+        "B": {
+          "n": 20,
+          "completed": 19,
+          "censored": 1,
+          "rank": 19,
+          "deadlineMs": 500,
+          "lowerMs": 280,
+          "upperMs": 280,
+          "identified": true,
+          "method": "exact-order-statistic"
+        }
+      },
+      "naive": {
+        "A": 280,
+        "B": 280,
+        "winner": "tie",
+        "meanMs": {
+          "A": 190,
+          "B": 190
+        },
+        "meanWinner": "tie"
+      },
+      "expected": {
+        "naiveWinner": "tie",
+        "robustVerdict": "tie",
+        "recommendation": "tie"
+      },
+      "pass": true
+    }
+  ],
+  "summary": [
+    {
+      "id": "positive_tail_flip",
+      "naiveWinner": "A",
+      "naiveMeanWinner": "A",
+      "robustVerdict": "B",
+      "recommendation": "select-B",
+      "pass": true
+    },
+    {
+      "id": "ambiguous_quantile",
+      "naiveWinner": "A",
+      "naiveMeanWinner": "A",
+      "robustVerdict": "ambiguous",
+      "recommendation": "reject",
+      "pass": true
+    },
+    {
+      "id": "misleading_completion_mean",
+      "naiveWinner": "A",
+      "naiveMeanWinner": "A",
+      "robustVerdict": "ambiguous",
+      "recommendation": "reject",
+      "pass": true
+    },
+    {
+      "id": "tie_with_one_timeout",
+      "naiveWinner": "tie",
+      "naiveMeanWinner": "tie",
+      "robustVerdict": "tie",
+      "recommendation": "tie",
+      "pass": true
+    }
+  ]
+}

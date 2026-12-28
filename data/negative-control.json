@@ -1,0 +1,12 @@
+{
+  "schema": "latency-censoring-negative-control-1",
+  "id": "unidentified_tail_negative_control",
+  "seed": 294099,
+  "label": "Do not choose a winner when both tails are censored",
+  "quantile": 0.95,
+  "expected": { "naiveWinner": "A", "robustVerdict": "ambiguous", "recommendation": "reject" },
+  "arms": {
+    "A": { "timeoutMs": 250, "observedMs": [40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 250, 250], "completed": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false] },
+    "B": { "timeoutMs": 250, "observedMs": [80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 250, 250], "completed": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false] }
+  }
+}

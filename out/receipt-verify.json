@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "version": "knolo-receipt-bundle-v1",
+  "type": "openclaw-knolo-query-v1",
+  "receiptId": "qr_b2858f0c97c147988f7fc5d1",
+  "byteSha256": "fe168b351a65024b6c467b2758c14f3cce1c28333d206adb6dbe08d2f96b5d95",
+  "stateRoot": "sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5",
+  "principal": "box:reader",
+  "redactedCaller": true,
+  "integrity": "record-and-replay",
+  "decision": "allow"
+}

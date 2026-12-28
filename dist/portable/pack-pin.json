@@ -1,0 +1,12 @@
+{
+  "schema": "portable-knowledge-image-pin-1",
+  "format": "KNLOV5",
+  "builder": "@knolo/box@0.1.2",
+  "license": "Apache-2.0",
+  "image": "latency-censoring.v5",
+  "bytes": 11382,
+  "sha256": "fe168b351a65024b6c467b2758c14f3cce1c28333d206adb6dbe08d2f96b5d95",
+  "stateRoot": "sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5",
+  "commitDigest": "sha256-7226c9dc6b9b014804ba01e95e4ace98f11181bf48ee311d24ee6be9926a55a9",
+  "verified": true
+}

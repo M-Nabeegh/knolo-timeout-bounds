@@ -1,0 +1,12 @@
+{
+  "schema": "latency-censoring-cited-claim-1",
+  "claim": "For the positive synthetic fixture, A wins on completion-only q95, but the censor-aware bound selects B because A has q95 >= 400ms while B q95 = 250ms.",
+  "evidence": {
+    "imageId": "latency-censoring",
+    "objectId": "sha256-8c3607c29d87ab745f6e2e0f34bf875d01df01bb9ab3af43f39f19f8ef52255a",
+    "stateRoot": "sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5",
+    "receiptId": "qr_b2858f0c97c147988f7fc5d1",
+    "content": "source: knowledge/latency-censoring-guide.md\nlocator: lines 36-47\n\n## Decision rule\n\nOnly strict separation selects an arm: `A.upper < B.lower` selects A, and the\nmirror condition selects B. Equal identified bounds are a tie. If strict\nseparation fails, overlap or an unbounded tail is `ambiguous` with\nrecommendation `reject`. The completion-only\nquantile and mean are shown as diagnostics, never as evidence for a winner.\n\nThe positive fixture demonstrates the reversal: A wins on completed-only 95th\npercentile, but B is selected by the censor-aware bound because A has two\ntimeouts and therefore `q95(A) >= 400ms`, while `q95(B) = 250ms`."
+  },
+  "integrity": "The evidence object, image bytes, stateRoot, and receipt are locally verified; this does not establish a real-world performance claim."
+}

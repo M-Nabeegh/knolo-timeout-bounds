@@ -1,0 +1,19 @@
+{
+  "name": "latency-censoring-knowledge-image",
+  "version": "1.0.0",
+  "description": "A portable Knolo Knowledge Image and reproducible right-censoring latency decision demo.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build-pack": "node scripts/build-pack.mjs",
+    "demo": "node scripts/run-demo.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/core": "6.2.7",
+    "@knolo/mcp": "0.2.4"
+  }
+}

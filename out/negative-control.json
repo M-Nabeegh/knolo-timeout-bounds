@@ -1,0 +1,55 @@
+{
+  "schema": "latency-censoring-negative-control-result-1",
+  "fixture": "data/negative-control.json",
+  "result": {
+    "id": "unidentified_tail_negative_control",
+    "seed": 294099,
+    "label": "Do not choose a winner when both tails are censored",
+    "quantile": 0.95,
+    "robust": {
+      "verdict": "ambiguous",
+      "recommendation": "reject",
+      "reason": "at least one target quantile has no finite upper bound under censoring"
+    },
+    "bounds": {
+      "A": {
+        "n": 20,
+        "completed": 18,
+        "censored": 2,
+        "rank": 19,
+        "deadlineMs": 250,
+        "lowerMs": 250,
+        "upperMs": null,
+        "identified": false,
+        "method": "one-sided-deadline-bound"
+      },
+      "B": {
+        "n": 20,
+        "completed": 18,
+        "censored": 2,
+        "rank": 19,
+        "deadlineMs": 250,
+        "lowerMs": 250,
+        "upperMs": null,
+        "identified": false,
+        "method": "one-sided-deadline-bound"
+      }
+    },
+    "naive": {
+      "A": 125,
+      "B": 165,
+      "winner": "A",
+      "meanMs": {
+        "A": 82.5,
+        "B": 122.5
+      },
+      "meanWinner": "A"
+    },
+    "expected": {
+      "naiveWinner": "A",
+      "robustVerdict": "ambiguous",
+      "recommendation": "reject"
+    },
+    "pass": true
+  }
+}
