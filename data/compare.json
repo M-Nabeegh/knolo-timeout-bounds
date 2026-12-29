@@ -1,0 +1,7 @@
+{
+  "quantile": 0.95,
+  "arms": {
+    "A": { "timeoutMs": 400, "observedMs": [90, 110, 125, 400], "completed": [true, true, true, false] },
+    "B": { "timeoutMs": 400, "observedMs": [130, 140, 155, 165], "completed": [true, true, true, true] }
+  }
+}

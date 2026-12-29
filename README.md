@@ -1,86 +1,93 @@
-# Censor-aware latency decision image
+# Which build is faster when requests time out?
 
-Small, standalone Knolo Knowledge Image for a common benchmarking trap:
-right-censored timeouts can make the apparent winner flip. The image contains
-only synthetic, reproducible fixtures and a concise method. It does not claim
-any production result.
+Build A looks faster if you drop its two timeouts. Keep all 20 requests
+and the answer flips. The p95 is the 19th smallest latency.
 
-The evaluator uses an exact fixed-deadline bound for a target quantile. If fewer
-than `ceil(p*n)` rows complete, the quantile is only `[deadline, +inf)` and the
-tool rejects a winner unless the other arm is strictly below that bound. It
-handles strict ties, ambiguous overlap, timeouts, and a negative control that
-must not choose the completion-only winner.
+| Build | Completed by 400 ms | p95 of completions | p95 of all requests |
+| --- | ---: | ---: | ---: |
+| A | 18 of 20 | 210 ms | at least 400 ms |
+| B | 20 of 20 | 250 ms | 250 ms |
 
-## Run
+**B wins this sample.** A's 19th value cannot be smaller than 400 ms.
+[Inspect the rows](data/cases.json) or [read the decision rule](knowledge/latency-censoring-guide.md).
+All example measurements are synthetic.
+
+## Try it with Node 22
+
+From the repository root, install once. Everything after installation runs locally.
 
 ```sh
-npm ci --ignore-scripts
+npm ci --ignore-scripts --no-audit --no-fund
+npm run verify
+node scripts/compare.mjs < data/compare.json
 npm test
-npm run demo
-npm run smoke
 ```
 
-After installation, the evaluator, image verification, MCP
-stdio mount, and receipt checks run offline; no registry or model endpoint is
-used. If the exact package tarballs are already cached, `npm ci --offline
---ignore-scripts` is also sufficient.
+- **Verify** replays the published receipt with Knolo, checks the cited passage
+  against the mounted image and source text, then recomputes all five examples.
+- **Compare** makes a fresh local MCP query for the general rule. The smaller
+  [four-row example](data/compare.json) gives A at least 400 ms and B exactly
+  165 ms. The JSON verdict is `B`. Supply your own rows in the same format.
+- **Test** checks changed evidence, invalid inputs and an independent
+  [reference calculation](scripts/reference.mjs) over 83,832 comparisons.
+  It fills unknown latencies at the deadline and above both deadlines to
+  check which decisions hold under both extremes.
 
-`npm run demo` builds `dist/portable/latency-censoring.v5` with
-`@knolo/box@0.1.2`, creates a temporary pinned MCP configuration, retrieves
-through local MCP stdio, and writes clean portable evidence to `out/`. Once
-the pack and evidence exist, a plain `npm run demo` reuses them; pass
-`npm run demo -- --rebuild` only when you intentionally want new pins and a
-new receipt.
+## Compare your own rows
 
-To rerun live MCP retrieval while preserving the submitted evidence for
-comparison, use a clean copy (or first save the current output):
+Provide two arms, A and B, each with one fixed integer `timeoutMs` from 1
+to 1,000,000,000. Match each integer `observedMs` value to a boolean in
+`completed`. Completed times range from zero to strictly below that arm's
+deadline. Record a timeout at its deadline with `false`. Use 1 to 10,000
+rows per arm, at most 1 MiB of JSON, with unique field names. The optional `quantile` is in (0, 1]
+and defaults to 0.95. Use the same workload and comparable conditions.
+
+The verdict is `A`, `B`, `tie` or `ambiguous`. An upper bound of `null`
+means the data impose no finite ceiling. Only equal, known quantiles tie.
+For example, in the [negative control](data/negative-control.json) both
+arms time out twice at 250 ms. A's missing values could be 260 and 270 ms
+and B's 800 and 900 ms. Swap those two pairs and the winner changes.
+Both scenarios fit every observed row. The only defensible verdict is
+`ambiguous`. These bounds describe the observed sample. They do not
+measure uncertainty about future traffic.
+
+## Share the rule without sharing measurements
 
 ```sh
-mv out out.submitted
-npm run demo
+node scripts/compare.mjs --receipt rule.json < data/compare.json
+image=dist/portable/latency-censoring.v5
+node_modules/.bin/knolo receipt verify rule.json --pack "$image"
+node_modules/.bin/knolo receipt cite rule.json --pack "$image"
 ```
 
-Because the portable image and `pack-pin.json` remain in place, this rerun uses
-the same SHA-256 and stateRoot; it creates a fresh stdio retrieval and receipt
-under a new `out/`. Use `--rebuild` only when changing the image is intended.
+Choose a new file for each receipt. Only a fixed public search for the
+rule goes to the local MCP server. The receipt retains that query, policy,
+principal, receipt ID and timestamp. Redaction removes the caller. Keep stdout private if the
+aggregate timings are sensitive. The receipt establishes what the agent
+retrieved. It cannot certify measurements, the calculation or a deployment
+decision.
 
-- `decision-results.json` and `negative-control.json` — checked decisions;
-- `mcp-retrieval.json` — actual `knolo_status`, `knolo_search`, `knolo_get`, and
-  `knolo_verify` results;
-- `cited-claim.json` — the judged synthetic claim with the retrieved evidence
-  object and its receipt/stateRoot citation;
-- `receipt-bundle.json` — exported portable receipt;
-- `receipt-verify.json` and `verified-answer.json` — local verify and cite;
-- `pack-verify.json` and `demo-manifest.json` — image pin and run manifest.
+## Reproduce the published example
 
-`dist/portable/pack-pin.json` records the image SHA-256 and `stateRoot`.
-Receipt verification is an integrity check; it does not establish truth. The
-image is read-only. No network access is needed.
-
-## Verify the submitted evidence
-
-The current portable image is pinned by both values in
-`dist/portable/pack-pin.json`:
+[Recorded query](out/mcp-retrieval.json) · [Receipt](out/receipt-bundle.json) ·
+[Verify output](out/receipt-verify.json) · [Citation](out/verified-answer.json) ·
+[Worked claim](out/cited-claim.json)
 
 ```text
-sha256: fe168b351a65024b6c467b2758c14f3cce1c28333d206adb6dbe08d2f96b5d95
-stateRoot: sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5
+sha256 fe168b351a65024b6c467b2758c14f3cce1c28333d206adb6dbe08d2f96b5d95
+stateRoot sha256-f85364ee573cef1c81621999843d73e7faa5eb30181f18b99aed9050aec329d5
 ```
 
-After `npm install`, these are local-only checks (no registry contact):
+To retrieve the worked example again in a disposable checkout, run
+`mv out out.submitted && npm run demo && npm run verify`. The image
+stays pinned and the receipt is fresh. With the original files present,
+`npm run demo` reuses existing evidence. Use `npm run verify` to check all cited results.
+To rebuild from source, run
+`npm run demo -- --rebuild` in a separate copy, then `npm run smoke`.
+A new image can change the pins. The published evidence check intentionally
+requires the original pins.
+Run one rebuild at a time. Caught errors restore prior evidence. A hard interruption may require restoring the checkout.
 
-```sh
-sha256sum dist/portable/latency-censoring.v5
-node_modules/.bin/knolo v5 info dist/portable/latency-censoring.v5
-node_modules/.bin/knolo receipt verify out/receipt-bundle.json \
-  --pack dist/portable/latency-censoring.v5
-node_modules/.bin/knolo receipt cite out/receipt-bundle.json \
-  --pack dist/portable/latency-censoring.v5
-```
-
-The positive fixture's cited evidence is in `out/cited-claim.json`; the
-receipt's `verified-answer.json` is intentionally only a Knolo integrity
-answer. The claim remains synthetic and does not establish truth.
-
-Built and tested autonomously with AI assistance; no human review is claimed.
-The bundled `LICENSE` declares Apache-2.0.
+[Apache-2.0](LICENSE). OpenAI Codex agents developed and tested this work.
+The challenge submission identifies the human entrant and additional AI
+reviewers. No manual code review is claimed.

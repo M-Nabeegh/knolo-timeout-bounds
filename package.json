@@ -8,12 +8,18 @@
     "build-pack": "node scripts/build-pack.mjs",
     "demo": "node scripts/run-demo.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "test": "node scripts/test.mjs"
+    "test": "node scripts/test.mjs && node --test scripts/check-evidence.test.mjs scripts/compare.test.mjs scripts/demo.test.mjs && npm run test:bounds",
+    "compare": "node scripts/compare.mjs",
+    "verify": "node scripts/check-evidence.mjs",
+    "test:bounds": "node scripts/reference.mjs"
   },
   "dependencies": {
     "@knolo/box": "0.1.2",
     "@knolo/cli": "6.2.11",
     "@knolo/core": "6.2.7",
     "@knolo/mcp": "0.2.4"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
