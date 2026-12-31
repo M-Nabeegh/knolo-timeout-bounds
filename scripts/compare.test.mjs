@@ -114,3 +114,46 @@ test('exactly enough completions identify both quantiles at a tie', () => {
   assert.equal(output.bounds.A.upperMs, 100);
   assert.equal(output.verdict, 'tie');
 });
+
+test('ambiguous output distinguishes a possible tie from a possible reversal', async () => {
+  const sample = JSON.parse(await readFile(path.join(root, 'data/ambiguous.json')));
+  const result = compare(sample);
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout);
+  assert.equal(output.verdict, 'ambiguous');
+  assert.deepEqual(output.possibleOutcomes, [
+    { winner: 'B', quantileMs: { A: 401, B: 400 } },
+    { winner: 'tie', quantileMs: { A: 400, B: 400 } },
+  ]);
+  sample.arms.B.completed[3] = false;
+  sample.arms.B.observedMs[3] = 500;
+  const both = compare(sample);
+  assert.equal(both.status, 0, both.stderr);
+  assert.deepEqual(JSON.parse(both.stdout).possibleOutcomes, [
+    { winner: 'A', quantileMs: { A: 400, B: 500 } },
+    { winner: 'B', quantileMs: { A: 501, B: 500 } },
+    { winner: 'tie', quantileMs: { A: 500, B: 500 } },
+  ]);
+});
+
+test('rounding cannot silently move the rank or turn a fraction into an integer', () => {
+  const text = JSON.stringify(sample);
+  for (const input of [
+    text.replace('0.95', '0.75000000000000001'),
+    text.replace('0.95', '1.00000000000000001'),
+    text.replace('90', '90.000000000000001'),
+    text.replace('90', '1e-400'),
+    text.replace('400', '399.99999999999999999'),
+  ]) {
+    const result = run(['scripts/compare.mjs'], input);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /^Invalid comparison/);
+  }
+  const valid = run(['scripts/compare.mjs'], text.replace('0.95', '750.000e-3').replace('90', '9e1'));
+  assert.equal(valid.status, 0, valid.stderr);
+  const result = JSON.parse(valid.stdout);
+  assert.equal(result.verdict, 'A');
+  assert.equal(result.bounds.A.rank, 3);
+  assert.ok(!('possibleOutcomes' in result));
+});

@@ -137,6 +137,23 @@ function compareBounds(a, b) {
   };
 }
 
+// Each unbounded quantile can take any value at or above its deadline.
+// Assign that value to every timeout in the arm to realize the example.
+export function possibleOutcomes({ A, B }) {
+  const examples = [];
+  const fits = (arm, value) => arm.upperMs === null || value <= arm.upperMs;
+  const add = (winner, a, b) => {
+    if (fits(A, a) && fits(B, b)) examples.push({ winner, quantileMs: { A: a, B: b } });
+  };
+  // The lowest possible winning time leaves the most room for a strict
+  // win. One millisecond suffices to separate integer endpoints.
+  add('A', A.lowerMs, Math.max(B.lowerMs, A.lowerMs + 1));
+  add('B', Math.max(A.lowerMs, B.lowerMs + 1), B.lowerMs);
+  const common = Math.max(A.lowerMs, B.lowerMs);
+  add('tie', common, common);
+  return examples;
+}
+
 export function analyzeCase(testCase) {
   const { p, names } = validateCase(testCase);
   const [first, second] = names;

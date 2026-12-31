@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from 'node:fs/promises';
-import { analyzeCase } from './latency-tool.mjs';
+import { analyzeCase, possibleOutcomes } from './latency-tool.mjs';
 import { queryPinnedImage } from './pinned-query.mjs';
 
 function onlyKeys(value, keys) {
@@ -8,6 +8,30 @@ function onlyKeys(value, keys) {
       Object.keys(value).some(key => !keys.includes(key))) {
     throw new Error('Unexpected shape');
   }
+}
+
+// Normalize equivalent spellings (0.75, 750e-3) without rounding the digits
+// or allocating powers of ten for large exponents. Validation checks signs.
+function decimalKey(text) {
+  const [mantissa, exponent = '0'] = text.replace(/^-/, '').split(/[eE]/);
+  const [whole, fraction = ''] = mantissa.split('.');
+  const digits = (whole + fraction).replace(/^0+/, '');
+  if (!digits) return '0';
+  let end = digits.length;
+  while (digits[end - 1] === '0') end--;
+  return digits.slice(0, end) + 'e' + (Number(exponent) - fraction.length + digits.length - end);
+}
+
+function checkNumber(key, value, context) {
+  if (typeof value !== 'number') return value;
+  // quantileRank uses the decimal form of the parsed Number. Reject lost
+  // digits before they can change a rank or make a fractional time integral.
+  const parsed = String(value);
+  if (!Number.isFinite(value) ||
+      (context.source !== parsed && decimalKey(context.source) !== decimalKey(parsed))) {
+    throw new Error('Lossy JSON number');
+  }
+  return value;
 }
 
 async function readComparison() {
@@ -19,7 +43,7 @@ async function readComparison() {
     chunks.push(chunk);
   }
   const text = Buffer.concat(chunks).toString('utf8');
-  const input = JSON.parse(text);
+  const input = JSON.parse(text, checkNumber);
   onlyKeys(input, ['quantile', 'arms']);
   onlyKeys(input.arms, ['A', 'B']);
   for (const arm of ['A', 'B']) {
@@ -77,6 +101,7 @@ async function main(args) {
     bounds,
     verdict: robust.verdict,
     reason: robust.reason,
+    possibleOutcomes: robust.verdict === 'ambiguous' ? possibleOutcomes(bounds) : undefined,
     ruleEvidence: {
       scope: 'Retrieval of the rule only. The inputs and calculation remain local.',
       query: retrieval.query,

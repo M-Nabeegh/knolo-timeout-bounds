@@ -20,6 +20,7 @@ From the repository root, install once. Everything after installation runs local
 npm ci --ignore-scripts --no-audit --no-fund
 npm run verify
 node scripts/compare.mjs < data/compare.json
+node scripts/compare.mjs < data/ambiguous.json
 npm test
 ```
 
@@ -31,7 +32,9 @@ npm test
 - **Test** checks changed evidence, invalid inputs and an independent
   [reference calculation](scripts/reference.mjs) over 83,832 comparisons.
   It fills unknown latencies at the deadline and above both deadlines to
-  check which decisions hold under both extremes.
+  check which decisions hold under both extremes. For the 37,947 ambiguous
+  cases, it also fills in every example the tool proposes, sorts the
+  resulting rows and checks the quantiles and winner.
 
 ## Compare your own rows
 
@@ -39,12 +42,30 @@ Provide two arms, A and B, each with one fixed integer `timeoutMs` from 1
 to 1,000,000,000. Match each integer `observedMs` value to a boolean in
 `completed`. Completed times range from zero to strictly below that arm's
 deadline. Record a timeout at its deadline with `false`. Use 1 to 10,000
-rows per arm, at most 1 MiB of JSON, with unique field names. The optional `quantile` is in (0, 1]
-and defaults to 0.95. Use the same workload and comparable conditions.
+rows per arm, at most 1 MiB of JSON, with unique field names. The optional
+`quantile` is in (0, 1] and defaults to 0.95. Use the same workload and
+comparable conditions.
+
+The CLI rejects numbers whose decimal value changes when Node parses and
+prints them. For example, rounding `0.75000000000000001` to `0.75` would
+move the rank from 4 to 3 and reverse the winner in the four-row example.
+Equivalent spellings such as `750e-3` and `0.75` are accepted.
+
+## What can still happen when the answer is ambiguous?
 
 The verdict is `A`, `B`, `tie` or `ambiguous`. An upper bound of `null`
 means the data impose no finite ceiling. Only equal, known quantiles tie.
-For example, in the [negative control](data/negative-control.json) both
+If an arm has no completions, `completionOnly` reports `null` for that
+arm and sets `winner` to `"unavailable"`. The verdict still uses all rows.
+
+For an ambiguous verdict, `possibleOutcomes` shows one feasible pair of
+quantiles for each possible result. The pairs are hypothetical.
+
+In [the second comparison](data/ambiguous.json), A times out at 400 ms
+and B finishes in exactly 400 ms. A could tie B at 400 ms or lose at
+401 ms. **A cannot win**, even though A wins on completions alone.
+
+In the [negative control](data/negative-control.json) both
 arms time out twice at 250 ms. A's missing values could be 260 and 270 ms
 and B's 800 and 900 ms. Swap those two pairs and the winner changes.
 Both scenarios fit every observed row. The only defensible verdict is
@@ -61,11 +82,11 @@ node_modules/.bin/knolo receipt cite rule.json --pack "$image"
 ```
 
 Choose a new file for each receipt. Only a fixed public search for the
-rule goes to the local MCP server. The receipt retains that query, policy,
-principal, receipt ID and timestamp. Redaction removes the caller. Keep stdout private if the
-aggregate timings are sensitive. The receipt establishes what the agent
-retrieved. It cannot certify measurements, the calculation or a deployment
-decision.
+rule goes to the local MCP server. The receipt includes the query, returned
+hits, policy, principal, receipt ID and timestamp. Redaction removes the
+caller. Keep stdout private if the aggregate timings are sensitive.
+The receipt establishes what the agent retrieved. It cannot certify
+measurements, the calculation or a deployment decision.
 
 ## Reproduce the published example
 
@@ -88,6 +109,8 @@ A new image can change the pins. The published evidence check intentionally
 requires the original pins.
 Run one rebuild at a time. Caught errors restore prior evidence. A hard interruption may require restoring the checkout.
 
-[Apache-2.0](LICENSE). OpenAI Codex agents developed and tested this work.
-The challenge submission identifies the human entrant and additional AI
-reviewers. No manual code review is claimed.
+[Apache-2.0](LICENSE). OpenAI Codex agents developed and tested this original
+work, including the input checks and possible outcomes. The
+[challenge entry](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-8158130940)
+identifies the human entrant and AI reviewers of the earlier version.
+No manual code review is claimed.

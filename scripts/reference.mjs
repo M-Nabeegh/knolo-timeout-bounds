@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { analyzeCase, analyzeFixture } from './latency-tool.mjs';
+import { analyzeCase, analyzeFixture, possibleOutcomes } from './latency-tool.mjs';
 const fixture = (f) => JSON.parse(readFileSync(new URL('../data/' + f + '.json', import.meta.url)));
 const dataset = fixture('cases'),
   control = fixture('negative-control');
@@ -83,6 +83,23 @@ function verify(test, k = 95, d = 100, result = null) {
   }
   const possible = new Set([cmp(a.lo, b.hi), cmp(a.hi, b.lo)]);
   const verdict = possible.size === 1 ? [...possible][0] : 'ambiguous';
+  if (possible.size > 1) {
+    // If the two extreme assignments disagree, the attainable intervals
+    // intersect. A tie is possible even when neither extreme produced one.
+    possible.add('tie');
+    const examples = possibleOutcomes(r.bounds);
+    check('possible outcomes', examples.map(x => x.winner).sort().join(), [...possible].sort().join(), id);
+    for (const { winner, quantileMs } of examples) {
+      const realized = {};
+      for (const [name, arm] of Object.entries({ A, B })) {
+        const filled = arm.observedMs.map((v, i) =>
+          arm.completed[i] ? v : Math.max(arm.timeoutMs, quantileMs[name]));
+        realized[name] = quant(filled, k, d);
+        check(name + ' feasible quantile', realized[name], quantileMs[name], id);
+      }
+      check('feasible winner', cmp(realized.A, realized.B), winner, id);
+    }
+  }
   witnesses[verdict] = (witnesses[verdict] ?? 0) + 1;
   const rec = { A: 'select-A', B: 'select-B', tie: 'tie', ambiguous: 'reject' }[verdict];
   for (const [name, x] of Object.entries({ A: a, B: b })) {
@@ -198,4 +215,4 @@ verify(
   ),
 );
 console.log(JSON.stringify({ count, checks, witnesses, failures, first }, null, 2));
-if (count !== 83832 || Object.keys(failures).length) process.exitCode = 1;
+if (count !== 83832 || witnesses.ambiguous !== 37947 || Object.keys(failures).length) process.exitCode = 1;
